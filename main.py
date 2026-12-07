@@ -16,11 +16,27 @@ ENTRY = (
 )
 
 
+MAX_CHARS = 160
+
+
+def validate_entry(text: str) -> None:
+    """Gate the entry against the bounty rules before writing it.
+
+    One sentence, 1-160 characters, no leading/trailing whitespace,
+    exactly one full stop, and no doubled spaces inside.
+    """
+    if not 1 <= len(text) <= MAX_CHARS:
+        raise ValueError(f"entry must be 1-{MAX_CHARS} characters, got {len(text)}")
+    if text.strip() != text:
+        raise ValueError("entry must not have leading or trailing whitespace")
+    if text.count(".") != 1 or not text.endswith("."):
+        raise ValueError("entry must be exactly one sentence ending in a full stop")
+    if "  " in text:
+        raise ValueError("entry must not contain doubled spaces")
+
+
 def main() -> None:
-    # Self-check the gate before writing: 1-160 characters, one sentence.
-    assert 1 <= len(ENTRY) <= 160, "entry must be 1-160 characters"
-    assert ENTRY.count(".") == 1 and ENTRY.endswith("."), "entry must be one sentence"
-    assert ENTRY.strip() == ENTRY, "entry must not be only whitespace"
+    validate_entry(ENTRY)
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8") as f:
         f.write(ENTRY)
